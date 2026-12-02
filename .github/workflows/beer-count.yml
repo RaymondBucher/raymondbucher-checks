@@ -6,7 +6,7 @@ name: Sörszám frissítése
 
 on:
   schedule:
-    - cron: '23 4 * * *'   # every day 04:23 UTC
+    - cron: '0 2 * * *'    # every day 02:00 UTC
   workflow_dispatch:
 
 permissions:
