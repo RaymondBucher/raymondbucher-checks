@@ -4,7 +4,7 @@ name: PageSpeed ellenőrzés
 
 on:
   schedule:
-    - cron: '0 14 * * 1'   # every Monday 14:00 UTC
+    - cron: '33 12 * * 1'  # every Monday 12:33 UTC
   workflow_dispatch:
     inputs:
       test_alert:
