@@ -1,0 +1,44 @@
+# Daily exact beer count from the public Untappd profile (scripts/update-beer-count.mjs).
+# Commits beers.json only when the number changed, then starts a build of the live site through a
+# Cloudflare Deploy Hook (secret DEPLOY_HOOK_MAIN); the site reads beers.json at build time.
+# If Untappd can't be read, nothing changes and the run fails (GitHub e-mails about failed runs).
+name: Sörszám frissítése
+
+on:
+  schedule:
+    - cron: '23 4 * * *'   # every day 04:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: beer-count
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: count
+        run: node scripts/update-beer-count.mjs
+      - name: Commit if changed
+        if: steps.count.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Sörszám: $(node -p "require('./beers.json').beers")"
+          git push
+      - name: Rebuild the live site
+        if: steps.count.outputs.changed == 'true'
+        env:
+          HOOK: ${{ secrets.DEPLOY_HOOK_MAIN }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::Hiányzik a DEPLOY_HOOK_MAIN secret, az oldal nem frissült."; exit 1; fi
+          # raw.githubusercontent.com caches files for 5 minutes; wait so the build reads the new number
+          sleep 330
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Build elindítva."
