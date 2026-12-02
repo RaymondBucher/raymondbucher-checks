@@ -9,7 +9,7 @@ import { readFile, writeFile, appendFile } from 'node:fs/promises';
 const USER = 'RaymondBucher';
 const FILE = new URL('../beers.json', import.meta.url);
 const dry = process.argv.includes('--dry');
-const fail = (msg) => { console.error(`::error::A sörszám NEM frissült: ${msg}`); process.exit(1); };
+const fail = (msg) => { console.error(`::error::Beer count NOT updated: ${msg}`); process.exit(1); };
 const output = async (changed) => { if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`); };
 
 const stats = JSON.parse(await readFile(FILE, 'utf8'));

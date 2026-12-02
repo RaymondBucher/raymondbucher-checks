@@ -2,7 +2,7 @@
 # Commits beers.json only when the number changed, then starts a build of the live site through a
 # Cloudflare Deploy Hook (secret DEPLOY_HOOK_MAIN); the site reads beers.json at build time.
 # If Untappd can't be read, nothing changes and the run fails (GitHub e-mails about failed runs).
-name: Sörszám frissítése
+name: Beer count
 
 on:
   schedule:
@@ -30,15 +30,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Sörszám: $(node -p "require('./beers.json').beers")"
+          git commit -am "Beer count: $(node -p "require('./beers.json').beers")"
           git push
       - name: Rebuild the live site
         if: steps.count.outputs.changed == 'true'
         env:
           HOOK: ${{ secrets.DEPLOY_HOOK_MAIN }}
         run: |
-          if [ -z "$HOOK" ]; then echo "::error::Hiányzik a DEPLOY_HOOK_MAIN secret, az oldal nem frissült."; exit 1; fi
+          if [ -z "$HOOK" ]; then echo "::error::The DEPLOY_HOOK_MAIN secret is missing, so the site was not rebuilt."; exit 1; fi
           # raw.githubusercontent.com caches files for 5 minutes; wait so the build reads the new number
           sleep 330
           curl -fsS -X POST "$HOOK" > /dev/null
-          echo "Build elindítva."
+          echo "Site rebuild started."

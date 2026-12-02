@@ -1,6 +1,6 @@
 # Weekly PageSpeed Insights check of the live site (scripts/check-psi.mjs): median of 3 mobile runs.
 # Fails (→ GitHub e-mails Raymond) only if a category is below 99 or the measurement fails. Never commits.
-name: PageSpeed ellenőrzés
+name: PageSpeed check
 
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       test_alert:
-        description: 'Próba: szándékosan hibára fut, hogy jöjjön e-mail'
+        description: 'Test: fail on purpose to check that the e-mail arrives'
         type: boolean
         default: false
 
@@ -27,7 +27,7 @@ jobs:
       - name: Test alert
         if: ${{ inputs.test_alert }}
         run: |
-          echo "::error::Próba-riasztás: ha ezt e-mailben látod, az értesítés működik."
+          echo "::error::Test alert: if you are reading this in an e-mail, alerts work."
           exit 1
       - name: Check PageSpeed
         env:

@@ -28,7 +28,7 @@ async function measure() {
 const runs = [];
 for (let i = 1; i <= RUNS; i++) {
   const r = await measure();
-  if (!r) fail('A PageSpeed-mérés nem sikerült (a Google nem válaszolt).');
+  if (!r) fail('The PageSpeed measurement failed (Google did not answer).');
   const s = Object.fromEntries(cats.map((c) => [c, Math.round((r.categories?.[c]?.score ?? NaN) * 100)]));
   console.log(`run ${i}:`, JSON.stringify(s));
   runs.push({ r, s });
@@ -50,5 +50,5 @@ for (const [cat] of low) {
     for (const it of items) console.log(`      ${String(it).slice(0, 200)}`);
   }
 }
-if (low.length) fail(`A PageSpeed-pontszám ${LIMIT} alá esett: ${low.map(([k, v]) => `${k} ${v}`).join(', ')}. A láblécben 100 áll.`);
-console.log(`Minden legalább ${LIMIT}, nincs teendő.`);
+if (low.length) fail(`PageSpeed score below ${LIMIT}: ${low.map(([k, v]) => `${k} ${v}`).join(', ')}. The footer says 100.`);
+console.log(`Everything is ${LIMIT} or above. Nothing to do.`);
